@@ -20,6 +20,9 @@ get_status() {
 
 get_status
 
-pactl subscribe | stdbuf -oL grep --line-buffered "change" | while read -r _; do
-  get_status
-done
+# A wpctl query creates client change events, so listen only for device and default changes.
+LC_ALL=C pactl subscribe |
+  grep -E --line-buffered "^Event '((new|change|remove)' on (sink|source)|change' on server) #[0-9]+$" |
+  while IFS= read -r _; do
+    get_status
+  done
